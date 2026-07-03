@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AMCCI — Attendance, Compliance &amp; Coaching Intelligence</title>
+
+<style>
+  :root{
+    --bg:#f3f5fa;
+    --surface:#ffffff;
+    --surface-soft:#f7f8fc;
+    --border:#e3e7f0;
+    --text:#1c2333;
+    --text-soft:#5b6478;
+    --text-faint:#8a90a2;
+    --indigo:#4f46e5;
+    --indigo-soft:#eef0fe;
+    --violet:#7c3aed;
+    --green:#0f9d6f;
+    --green-soft:#e6f7f1;
+    --amber:#b9740a;
+    --amber-soft:#fdf1de;
+    --red:#d8392b;
+    --red-soft:#fdeae8;
+    --shadow:0 1px 2px rgba(20,24,40,.04), 0 8px 24px -12px rgba(20,24,40,.10);
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; font-family:"Inter","Segoe UI",Arial,sans-serif; }
+  html,body{ height:100%; }
+  body{ background:var(--bg); color:var(--text); -webkit-font-smoothing:antialiased; }
+
+  .hidden{ display:none !important; }
+
+  a, button{ font-family:inherit; }
+
+  /* ---------- Login ---------- */
+  .login-wrap{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    background:
+      radial-gradient(900px 500px at 12% -10%, #e9ecfd 0%, transparent 55%),
+      radial-gradient(700px 500px at 110% 10%, #e6f6f0 0%, transparent 55%),
+      var(--bg);
+  }
+  .login-card{
+    width:380px; max-width:100%;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:16px;
+    box-shadow:var(--shadow);
+    padding:32px;
+  }
+  .login-logo{ margin-bottom:20px; }
+  .login-logo svg{ display:block; border-radius:14px; box-shadow:0 4px 18px rgba(79,70,229,.30); }
+  .login-card h1{ font-size:22px; font-weight:800; letter-spacing:-.02em; }
+  .login-card .sub{ color:var(--text-soft); font-size:13px; margin-top:5px; margin-bottom:24px; line-height:1.5; }
+
+  label.field-label{ font-size:12px; font-weight:600; color:var(--text-soft); display:block; margin-bottom:6px; margin-top:14px; }
+  input[type=text], input[type=password], input[type=date], select, textarea{
+    width:100%; padding:10px 12px; border-radius:9px;
+    border:1px solid var(--border); background:var(--surface-soft);
+    color:var(--text); font-size:14px; outline:none;
+  }
+  input:focus, select:focus, textarea:focus{ border-color:var(--indigo); background:#fff; box-shadow:0 0 0 3px var(--indigo-soft); }
+
+  .error-msg{ color:var(--red); font-size:13px; margin-top:10px; min-height:16px; }
+  .hint{ font-size:12px; color:var(--text-faint); margin-top:16px; line-height:1.6; }
+
+  .btn{
+    appearance:none; border:none; cursor:pointer;
+    border-radius:9px; padding:10px 16px; font-size:14px; font-weight:600;
+    background:linear-gradient(135deg,var(--indigo),var(--violet)); color:#fff;
+  }
+  .btn:hover{ filter:brightness(1.05); }
+  .btn:active{ transform:translateY(1px); }
+  .btn.block{ width:100%; margin-top:18px; }
+  .btn.ghost{ background:var(--surface-soft); color:var(--text); border:1px solid var(--border); }
+  .btn.danger{ background:var(--red); }
+  .btn.sm{ padding:6px 10px; font-size:12.5px; border-radius:7px; }
+  .btn:disabled{ opacity:.45; cursor:not-allowed; }
+
+  /* ---------- App shell ---------- */
+  .app{ display:flex; min-height:100vh; }
+
+  .sidebar{
+    width:240px; flex-shrink:0;
+    background:var(--surface);
+    border-right:1px solid var(--border);
+    padding:20px 14px;
+    display:flex; flex-direction:column;
+  }
+  .brand{ display:flex; align-items:center; gap:10px; padding:0 6px 18px; }
+  .brand .mark{ width:32px; height:32px; flex-shrink:0; }
+  .brand .mark svg{ display:block; border-radius:9px; box-shadow:0 2px 8px rgba(79,70,229,.25); }
+  .brand .name{ font-weight:700; font-size:15px; letter-spacing:-.01em; }
+  .brand .name small{ display:block; font-weight:500; font-size:10.5px; color:var(--text-faint); letter-spacing:.04em; }
+
+  .nav-section-label{ font-size:10.5px; font-weight:700; letter-spacing:.07em; color:var(--text-faint); text-transform:uppercase; margin:14px 8px 6px; }
+
+  .nav button{
+    width:100%; display:flex; align-items:center; gap:10px;
+    padding:9px 10px; border:none; border-radius:9px; margin-bottom:2px;
+    background:transparent; color:var(--text-soft); text-align:left; cursor:pointer; font-size:13.5px; font-weight:500;
+  }
+  .nav button .dot{ width:6px; height:6px; border-radius:50%; background:var(--text-faint); flex-shrink:0; }
+  .nav button:hover{ background:var(--surface-soft); color:var(--text); }
+  .nav button.active{ background:var(--indigo-soft); color:var(--indigo); font-weight:700; }
+  .nav button.active .dot{ background:var(--indigo); }
+
+  .sidebar-foot{ margin-top:auto; padding-top:14px; border-top:1px solid var(--border); }
+  .role-pill{ font-size:11px; color:var(--text-faint); padding:0 8px 8px; }
+
+  .main{ flex:1; padding:22px 26px; min-width:0; }
+
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between; gap:16px;
+    margin-bottom:20px; flex-wrap:wrap;
+  }
+  .topbar h2{ font-size:18px; font-weight:700; letter-spacing:-.01em; }
+  .topbar .desc{ font-size:12.5px; color:var(--text-faint); margin-top:2px; }
+  .topbar-right{ display:flex; align-items:center; gap:12px; }
+  .clock{ font-size:12.5px; color:var(--text-faint); }
+  .role-select{ width:auto; padding:7px 10px; font-size:12.5px; }
+
+  .view{ display:none; }
+  .view.active{ display:block; }
+
+  /* ---------- Cards / grid ---------- */
+  .kpi-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:18px; }
+  .kpi-card{
+    background:var(--surface); border:1px solid var(--border); border-radius:14px;
+    padding:16px 18px; box-shadow:var(--shadow);
+  }
+  .kpi-card .label{ font-size:12px; color:var(--text-faint); font-weight:600; }
+  .kpi-card .value{ font-size:26px; font-weight:700; margin-top:6px; letter-spacing:-.02em; }
+  .kpi-card .sub{ font-size:11.5px; color:var(--text-faint); margin-top:4px; }
+  .kpi-card.accent-red .value{ color:var(--red); }
+  .kpi-card.accent-amber .value{ color:var(--amber); }
+  .kpi-card.accent-green .value{ color:var(--green); }
+  .kpi-card.accent-indigo .value{ color:var(--indigo); }
+
+  .panel{
+    background:var(--surface); border:1px solid var(--border); border-radius:14px;
+    padding:18px 20px; box-shadow:var(--shadow); margin-bottom:18px;
+  }
+  .panel-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; flex-wrap:wrap; }
+  .panel-head h3{ font-size:14.5px; font-weight:700; }
+  .panel-head .desc{ font-size:12px; color:var(--text-faint); margin-top:2px; }
+
+  .two-col{ display:grid; grid-template-columns:1.4fr 1fr; gap:16px; }
+  .three-col{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+
+  table{ width:100%; border-collapse:collapse; }
+  th{ text-align:left; font-size:11.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--text-faint); font-weight:700; padding:8px 10px; border-bottom:1px solid var(--border); }
+  td{ padding:10px 10px; border-bottom:1px solid var(--border); font-size:13.5px; vertical-align:middle; }
+  tr:last-child td{ border-bottom:none; }
+  .table-empty{ padding:24px 10px; text-align:center; color:var(--text-faint); font-size:13px; }
+
+  .badge{ display:inline-flex; align-items:center; padding:3px 9px; border-radius:99px; font-size:11.5px; font-weight:700; }
+  .badge.normal{ background:var(--green-soft); color:var(--green); }
+  .badge.level1{ background:var(--indigo-soft); color:var(--indigo); }
+  .badge.level2{ background:var(--amber-soft); color:var(--amber); }
+  .badge.level3{ background:var(--red-soft); color:var(--red); }
+  .badge.muted{ background:var(--surface-soft); color:var(--text-soft); border:1px solid var(--border); }
+
+  .filters{ display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+  .filters select, .filters input{ width:auto; min-width:140px; }
+
+  .form-grid{ display:grid; grid-template-columns:1fr 1fr; gap:0 14px; }
+
+  .insight-card{ border:1px solid var(--border); border-radius:12px; padding:14px 16px; margin-bottom:10px; background:var(--surface-soft); }
+  .insight-card:last-child{ margin-bottom:0; }
+  .insight-card .tag{ font-size:10.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--indigo); }
+  .insight-card h4{ font-size:13.5px; margin-top:4px; }
+  .insight-card .row{ display:flex; gap:6px; font-size:12.5px; margin-top:8px; }
+  .insight-card .row b{ color:var(--text-soft); flex-shrink:0; }
+
+  .modal{
+    position:fixed; inset:0; background:rgba(20,24,40,.45);
+    display:none; align-items:center; justify-content:center; z-index:100; padding:20px;
+  }
+  .modal.active{ display:flex; }
+  .modal-content{
+    width:480px; max-width:100%; background:var(--surface); border-radius:16px;
+    border:1px solid var(--border); box-shadow:var(--shadow); padding:22px;
+    max-height:90vh; overflow-y:auto;
+  }
+  .modal-content h3{ font-size:15px; font-weight:700; margin-bottom:14px; }
+
+  .report-output{ white-space:pre-wrap; font-size:13px; line-height:1.7; background:var(--surface-soft); border:1px solid var(--border); border-radius:10px; padding:16px; }
+
+  .checklist label{ display:flex; align-items:center; gap:8px; font-size:13px; margin-bottom:6px; }
+  .checklist input{ width:auto; margin:0; }
+
+  /* ---------- Mobile top bar ---------- */
+  .mobile-topbar{
+    display:none;
+    position:fixed; top:0; left:0; right:0; z-index:200;
+    background:var(--surface); border-bottom:1px solid var(--border);
+    padding:12px 16px;
+    align-items:center; justify-content:space-between; gap:10px;
+    box-shadow:0 1px 8px rgba(20,24,40,.07);
+  }
+  .mobile-brand{ display:flex; align-items:center; gap:8px; }
+  .mobile-brand .mark{ width:28px; height:28px; flex-shrink:0; }
+  .mobile-brand .mark svg{ display:block; border-radius:8px; box-shadow:0 2px 8px rgba(79,70,229,.25); }
+  .mobile-brand .name{ font-weight:700; font-size:14px; }
+  .hamburger{
+    width:36px; height:36px; border:none; background:transparent; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px;
+    border-radius:8px;
+  }
+  .hamburger span{ display:block; width:20px; height:2px; background:var(--text); border-radius:2px; transition:all .2s; }
+  .hamburger:hover{ background:var(--surface-soft); }
+
+  /* ---------- Drawer overlay ---------- */
+  .drawer-overlay{
+    display:none; position:fixed; inset:0; background:rgba(20,24,40,.4); z-index:300;
+  }
+  .drawer-overlay.active{ display:block; }
+
+
+  /* ---------- Scrollable table wrapper ---------- */
+  .table-wrap{ overflow-x:auto; -webkit-overflow-scrolling:touch; }
+
+  /* ---------- Desktop responsive ---------- */
+  @media (max-width:1000px){
+    .sidebar{ display:none; }
+    .kpi-grid{ grid-template-columns:1fr 1fr; }
+    .two-col, .three-col{ grid-template-columns:1fr; }
+    .form-grid{ grid-template-columns:1fr; }
+  }
+
+  /* ---------- Tablet ---------- */
+  @media (max-width:768px){
+    .mobile-topbar{ display:flex; }
+    .app{ flex-direction:column; padding:76px 14px 24px 14px; }
+    .sidebar{
+      position:fixed; top:0; left:0; bottom:0; z-index:350;
+      width:280px; transform:translateX(-100%); transition:transform .25s ease;
+      overflow-y:auto; display:flex !important;
+    }
+    .sidebar.open{ transform:translateX(0); box-shadow:4px 0 24px rgba(20,24,40,.15); }
+
+    .main{
+      padding:76px 14px 24px 14px;
+      min-width:0;
+    }
+
+    .topbar{ display:none; }
+
+    .kpi-grid{ grid-template-columns:1fr 1fr; gap:10px; }
+    .kpi-card{ padding:12px 14px; }
+    .kpi-card .value{ font-size:22px; }
+
+    .two-col, .three-col{ grid-template-columns:1fr; }
+    .form-grid{ grid-template-columns:1fr; }
+
+    .panel{ padding:14px 14px; }
+    .panel-head{ flex-direction:column; align-items:flex-start; gap:8px; }
+    .panel-head .btn{ width:100%; text-align:center; }
+
+    .filters{ flex-direction:column; gap:8px; }
+    .filters select, .filters input{ width:100%; min-width:0; }
+
+    table th{ font-size:10.5px; padding:6px 8px; }
+    table td{ font-size:12.5px; padding:8px 8px; }
+
+    .modal{ padding:0; align-items:flex-end; }
+    .modal-content{
+      width:100%; max-width:100%; border-radius:20px 20px 0 0;
+      max-height:88vh; padding:20px 18px;
+      border-bottom:none;
+    }
+    .modal-content::before{
+      content:''; display:block; width:36px; height:4px;
+      background:var(--border); border-radius:2px; margin:0 auto 16px;
+    }
+
+    .insight-card .row{ flex-direction:column; gap:2px; }
+    .report-output{ font-size:12px; }
+  }
+
+  /* ---------- Phone ---------- */
+  @media (max-width:480px){
+    .kpi-grid{ grid-template-columns:1fr 1fr; gap:8px; }
+    .kpi-card .value{ font-size:20px; }
+    .main{ padding-left:12px; padding-right:12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= MOBILE TOP BAR ================= -->
+<div class="mobile-topbar">
+  <div class="mobile-brand">
+    <div class="mark">
+      <svg width="28" height="28" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="56" height="56" rx="14" fill="url(#lg3)"/>
+        <path d="M28 10 L42 16 L42 28 C42 36 35 42 28 46 C21 42 14 36 14 28 L14 16 Z" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.55)" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M23 36 L28 21 L33 36 M24.8 31 L31.2 31" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="28" cy="40" r="1.6" fill="rgba(255,255,255,0.7)"/>
+        <defs>
+          <linearGradient id="lg3" x1="0" y1="0" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#4f46e5"/>
+            <stop offset="1" stop-color="#7c3aed"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+    <div class="name">AMCCI</div>
+  </div>
+  <button type="button" class="hamburger" id="hamburgerBtn" aria-label="Open menu">
+    <span></span><span></span><span></span>
+  </button>
+</div>
+
+<!-- ================= DRAWER OVERLAY ================= -->
+<div class="drawer-overlay" id="drawerOverlay"></div>
+
+
+
+<!-- ================= LOGIN ================= -->
+<div id="loginScreen" class="login-wrap">
+  <div class="login-card">
+    <div class="login-logo">
+      <svg width="56" height="56" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="56" height="56" rx="14" fill="url(#lg1)"/>
+        <!-- Shield outline -->
+        <path d="M28 10 L42 16 L42 28 C42 36 35 42 28 46 C21 42 14 36 14 28 L14 16 Z" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.55)" stroke-width="1.5" stroke-linejoin="round"/>
+        <!-- A mark centered in shield -->
+        <path d="M23 36 L28 21 L33 36 M24.8 31 L31.2 31" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Small pulse dot — "monitoring" motif -->
+        <circle cx="28" cy="40" r="1.6" fill="rgba(255,255,255,0.7)"/>
+        <defs>
+          <linearGradient id="lg1" x1="0" y1="0" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#4f46e5"/>
+            <stop offset="1" stop-color="#7c3aed"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+    <h1>AMCCI Enterprise</h1>
+    <div class="sub">Attendance, Compliance &amp; Coaching Intelligence</div>
+
+    <label class="field-label">Username</label>
+    <input id="userInput" type="text" value="admin" autocomplete="username">
+
+    <label class="field-label">Password</label>
+    <input id="passInput" type="password" value="12345" autocomplete="current-password">
+
+    <button type="button" class="btn block" id="loginBtn">Sign in</button>
+    <div class="error-msg" id="loginError"></div>
+
+    <div class="hint">Demo credentials — Username: <b>admin</b> &nbsp;Password: <b>12345</b></div>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="appScreen" class="app hidden">
+
+  <div class="sidebar">
+    <div class="brand">
+      <div class="mark">
+        <svg width="32" height="32" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="56" height="56" rx="14" fill="url(#lg2)"/>
+          <path d="M28 10 L42 16 L42 28 C42 36 35 42 28 46 C21 42 14 36 14 28 L14 16 Z" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.55)" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M23 36 L28 21 L33 36 M24.8 31 L31.2 31" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="28" cy="40" r="1.6" fill="rgba(255,255,255,0.7)"/>
+          <defs>
+            <linearGradient id="lg2" x1="0" y1="0" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#4f46e5"/>
+              <stop offset="1" stop-color="#7c3aed"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div class="name">AMCCI<small>ENTERPRISE</small></div>
+    </div>
+
+    <div class="nav-section-label">Phase 1</div>
+    <div class="nav">
+      <button type="button" data-view="dashboard" class="active"><span class="dot"></span>Dashboard</button>
+      <button type="button" data-view="teachers"><span class="dot"></span>Teachers</button>
+      <button type="button" data-view="attendance"><span class="dot"></span>Attendance</button>
+    </div>
+
+    <div class="nav-section-label">Phase 2</div>
+    <div class="nav">
+      <button type="button" data-view="compliance"><span class="dot"></span>Compliance</button>
+    </div>
+
+    <div class="nav-section-label">Phase 3</div>
+    <div class="nav">
+      <button type="button" data-view="coaching"><span class="dot"></span>Coaching</button>
+    </div>
+
+    <div class="nav-section-label">Phase 4</div>
+    <div class="nav">
+      <button type="button" data-view="analytics"><span class="dot"></span>Analytics &amp; AI</button>
+    </div>
+
+    <div class="nav-section-label">Phase 5</div>
+    <div class="nav">
+      <button type="button" data-view="automation"><span class="dot"></span>Automation</button>
+      <button type="button" data-view="reports"><span class="dot"></span>Executive Reports</button>
+    </div>
+
+    <div class="nav-section-label">Data</div>
+    <div class="nav">
+      <button type="button" data-view="importData"><span class="dot"></span>Import / Export</button>
+    </div>
+
+    <div class="sidebar-foot">
+      <div class="role-pill" id="rolePillLabel">Role: Operations Manager</div>
+      <button type="button" id="logoutBtn"><span class="dot"></span>Logout</button>
+    </div>
+  </div>
+
+  <div class="main">
+
+    <div class="topbar">
+      <div>
+        <h2 id="topbarTitle">Dashboard</h2>
+        <div class="desc" id="topbarDesc">Real-time overview across attendance, compliance and coaching.</div>
+      </div>
+      <div class="topbar-right">
+        <select id="roleSelect" class="role-select">
+          <option value="Operations Manager">Operations Manager — full access</option>
+          <option value="Team Lead">Team Lead — team monitoring</option>
+          <option value="Attendance Specialist">Attendance Specialist — attendance &amp; compliance</option>
+          <option value="Viewer">Viewer — read only</option>
+        </select>
+        <div class="clock" id="clock"></div>
+      </div>
+    </div>
+
+    <!-- ===== DASHBOARD ===== -->
+    <div class="view active" id="view-dashboard">
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="label">Total Teachers</div><div class="value" id="kpiTotalTeachers">0</div><div class="sub">Active roster</div></div>
+        <div class="kpi-card accent-red"><div class="label">Total Absences</div><div class="value" id="kpiTotalAbsences">0</div><div class="sub" id="kpiAbsenceSub">Across all records</div></div>
+        <div class="kpi-card accent-amber"><div class="label">Affected Teachers</div><div class="value" id="kpiAffectedTeachers">0</div><div class="sub">With 1+ absence</div></div>
+        <div class="kpi-card accent-indigo"><div class="label">Top Absence Driver</div><div class="value" id="kpiTopDriver" style="font-size:17px;">—</div><div class="sub">Most common reason</div></div>
+      </div>
+
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-head"><div><h3>Warning Level Distribution</h3><div class="desc">Phase 2 — computed from attendance history</div></div></div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Level</th><th>Teachers</th><th>Definition</th></tr></thead>
+            <tbody id="warningDistBody"></tbody>
+          </table></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><div><h3>Active Risk Snapshot</h3><div class="desc">Phase 2 &amp; 3</div></div></div>
+          <div class="table-wrap"><table>
+            <tbody>
+              <tr><td>Active Prohibitions</td><td style="text-align:right;font-weight:700;color:var(--red);" id="snapProhibitions">0</td></tr>
+              <tr><td>Critical (Level 3) Cases</td><td style="text-align:right;font-weight:700;color:var(--red);" id="snapCritical">0</td></tr>
+              <tr><td>Open Coaching Cases</td><td style="text-align:right;font-weight:700;color:var(--indigo);" id="snapCoaching">0</td></tr>
+              <tr><td>Priority 1 Coaching</td><td style="text-align:right;font-weight:700;color:var(--amber);" id="snapPriority1">0</td></tr>
+              <tr><td>Unlock-Eligible Teachers</td><td style="text-align:right;font-weight:700;color:var(--green);" id="snapUnlock">0</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== TEACHERS ===== -->
+    <div class="view" id="view-teachers">
+      <div class="panel">
+        <div class="panel-head">
+          <div><h3>Teacher Management</h3><div class="desc">Phase 1 — core roster table</div></div>
+          <button type="button" class="btn sm" id="addTeacherBtn">+ Add Teacher</button>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Name</th><th>Team</th><th>Coach</th><th>Status</th><th>Warning Level</th><th>Action</th></tr></thead>
+          <tbody id="teachersBody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ===== ATTENDANCE ===== -->
+    <div class="view" id="view-attendance">
+      <div class="panel">
+        <div class="panel-head">
+          <div><h3>Attendance Records</h3><div class="desc">Phase 1 — log and filter attendance entries</div></div>
+          <button type="button" class="btn sm" id="addAttendanceBtn">+ Log Attendance</button>
+        </div>
+
+        <div class="filters">
+          <select id="filterTeam"><option value="">All Teams</option></select>
+          <select id="filterCoach"><option value="">All Coaches</option></select>
+          <select id="filterTeacher"><option value="">All Teachers</option></select>
+          <select id="filterReason"><option value="">All Reasons</option></select>
+          <input type="date" id="filterFrom">
+          <input type="date" id="filterTo">
+          <button type="button" class="btn ghost sm" id="clearFiltersBtn">Clear</button>
+        </div>
+
+        <div class="table-wrap"><table>
+          <thead><tr><th>Date</th><th>Teacher</th><th>Team</th><th>Coach</th><th>Status</th><th>Reason</th><th>Action</th></tr></thead>
+          <tbody id="attendanceBody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ===== COMPLIANCE ===== -->
+    <div class="view" id="view-compliance">
+      <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr);">
+        <div class="kpi-card"><div class="label">Normal</div><div class="value" id="cWarnNormal">0</div></div>
+        <div class="kpi-card accent-indigo"><div class="label">Level 1</div><div class="value" id="cWarnL1">0</div></div>
+        <div class="kpi-card accent-amber"><div class="label">Level 2</div><div class="value" id="cWarnL2">0</div></div>
+        <div class="kpi-card accent-red"><div class="label">Level 3 (Critical)</div><div class="value" id="cWarnL3">0</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><div><h3>Compliance &amp; Prohibition Dashboard</h3><div class="desc">Level 3 = Critical. 6+ prohibited days = High Risk.</div></div></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Teacher</th><th>Team</th><th>Absences</th><th>Prohibited Days</th><th>Warning Level</th><th>Risk</th></tr></thead>
+          <tbody id="complianceBody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ===== COACHING ===== -->
+    <div class="view" id="view-coaching">
+      <div class="panel">
+        <div class="panel-head">
+          <div><h3>Coaching Assignments</h3><div class="desc">Phase 3 — assign, track and resolve coaching interventions</div></div>
+          <button type="button" class="btn sm" id="addCoachingBtn">+ Assign Coaching</button>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Teacher</th><th>Priority</th><th>Assigned</th><th>Due</th><th>Completed</th><th>Status</th><th>Notes</th><th>Action</th></tr></thead>
+          <tbody id="coachingBody"></tbody>
+        </table></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><div><h3>Priority Matrix</h3><div class="desc">Priority 1: 3+ No Notification, Level 3 Warning, 6+ Prohibited Days, or 14+ Inactive Days</div></div></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Teacher</th><th>No-Notification</th><th>Warning Level</th><th>Prohibited Days</th><th>Inactive Days</th><th>Priority</th></tr></thead>
+          <tbody id="priorityMatrixBody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ===== ANALYTICS ===== -->
+    <div class="view" id="view-analytics">
+      <div class="panel">
+        <div class="panel-head"><div><h3>Executive Dashboard Summary</h3><div class="desc">Phase 4 — synthesized view across all modules</div></div></div>
+        <div class="three-col">
+          <div class="kpi-card"><div class="label">Avg Absences / Teacher</div><div class="value" id="aAvgAbsences">0</div></div>
+          <div class="kpi-card"><div class="label">Repeat Offenders</div><div class="value" id="aRepeatOffenders">0</div></div>
+          <div class="kpi-card"><div class="label">Teams Tracked</div><div class="value" id="aTeamsTracked">0</div></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><div><h3>AI Insights</h3><div class="desc">Rule-based findings — each includes Finding, Impact and Recommendation</div></div></div>
+        <div id="insightsList"></div>
+      </div>
+    </div>
+
+    <!-- ===== AUTOMATION ===== -->
+    <div class="view" id="view-automation">
+      <div class="panel">
+        <div class="panel-head"><div><h3>No-Notification Escalation Queue</h3><div class="desc">Phase 5 — automated escalation candidates</div></div></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Teacher</th><th>No-Notification Count</th><th>Recommended Action</th></tr></thead>
+          <tbody id="escalationBody"></tbody>
+        </table></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><div><h3>Coaching Assignment Recommendations</h3><div class="desc">Auto-generated from the Priority Matrix</div></div></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Teacher</th><th>Priority</th><th>Reason</th><th>Action</th></tr></thead>
+          <tbody id="coachingRecBody"></tbody>
+        </table></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><div><h3>Unlock Eligibility</h3><div class="desc">Criteria: Coaching Completed · Attendance Improved · Warning Level Reduced · Acknowledgement Completed</div></div></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Teacher</th><th>Coaching</th><th>Attendance</th><th>Warning</th><th>Ack.</th><th>Eligible</th></tr></thead>
+          <tbody id="unlockBody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ===== REPORTS ===== -->
+    <div class="view" id="view-reports">
+      <div class="panel">
+        <div class="panel-head">
+          <div><h3>Executive Reporting</h3><div class="desc">Phase 5 — generate a management summary, risk assessment and action plan</div></div>
+          <button type="button" class="btn sm" id="generateReportBtn">Generate Report</button>
+        </div>
+        <div class="report-output" id="reportOutput">Click "Generate Report" to compile the latest management summary from current data.</div>
+      </div>
+    </div>
+
+    <!-- ===== IMPORT / EXPORT ===== -->
+    <div class="view" id="view-importData">
+      <div class="panel">
+        <div class="panel-head"><div><h3>Import Attendance (CSV)</h3><div class="desc">Expected columns: Teacher, Team, Coach, Date, Status, Reason</div></div></div>
+        <input type="file" id="csvFileInput" accept=".csv">
+        <div style="margin-top:10px;">
+          <button type="button" class="btn sm" id="importCsvBtn">Import CSV</button>
+        </div>
+        <div class="hint" id="importSummary"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><div><h3>Export</h3><div class="desc">Download current data as CSV</div></div></div>
+        <button type="button" class="btn sm ghost" id="exportTeachersBtn">Export Teachers CSV</button>
+        <button type="button" class="btn sm ghost" id="exportAttendanceBtn" style="margin-left:8px;">Export Attendance CSV</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><div><h3>Future Integrations</h3><div class="desc">Planned connectors (not yet active in this build)</div></div></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <span class="badge muted">DingTalk</span>
+          <span class="badge muted">Google Sheets</span>
+          <span class="badge muted">Email Notifications</span>
+          <span class="badge muted">Slack / Microsoft Teams</span>
+          <span class="badge muted">BI Reporting Tools</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== MODAL: Add Teacher ===== -->
+<div class="modal" id="teacherModal">
+  <div class="modal-content">
+    <h3>Add Teacher</h3>
+    <label class="field-label">Name</label>
+    <input id="tName" type="text">
+    <label class="field-label">Team</label>
+    <input id="tTeam" type="text">
+    <label class="field-label">Coach</label>
+    <input id="tCoach" type="text">
+    <div style="display:flex; gap:10px; margin-top:18px;">
+      <button type="button" class="btn" id="saveTeacherBtn">Save Teacher</button>
+      <button type="button" class="btn ghost" id="cancelTeacherBtn">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: Log Attendance ===== -->
+<div class="modal" id="attendanceModal">
+  <div class="modal-content">
+    <h3>Log Attendance</h3>
+    <label class="field-label">Teacher</label>
+    <select id="aTeacher"></select>
+    <div class="form-grid">
+      <div><label class="field-label">Date</label><input id="aDate" type="date"></div>
+      <div><label class="field-label">Status</label>
+        <select id="aStatus">
+          <option>Present</option>
+          <option>Absent</option>
+          <option>Late</option>
+          <option>No Notification</option>
+          <option>Prohibited</option>
+        </select>
+      </div>
+    </div>
+    <label class="field-label">Absence Reason</label>
+    <select id="aReason">
+      <option>—</option>
+      <option>Sick Leave</option>
+      <option>Emergency</option>
+      <option>Personal</option>
+      <option>Transport Issue</option>
+      <option>No Reason Given</option>
+      <option>Other</option>
+    </select>
+    <div style="display:flex; gap:10px; margin-top:18px;">
+      <button type="button" class="btn" id="saveAttendanceBtn">Save Record</button>
+      <button type="button" class="btn ghost" id="cancelAttendanceBtn">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: Assign Coaching ===== -->
+<div class="modal" id="coachingModal">
+  <div class="modal-content">
+    <h3>Assign Coaching</h3>
+    <label class="field-label">Teacher</label>
+    <select id="cTeacher"></select>
+    <div class="form-grid">
+      <div><label class="field-label">Assigned Date</label><input id="cAssigned" type="date"></div>
+      <div><label class="field-label">Due Date</label><input id="cDue" type="date"></div>
+    </div>
+    <label class="field-label">Notes</label>
+    <textarea id="cNotes" rows="3"></textarea>
+    <div style="display:flex; gap:10px; margin-top:18px;">
+      <button type="button" class="btn" id="saveCoachingBtn">Save Assignment</button>
+      <button type="button" class="btn ghost" id="cancelCoachingBtn">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ================= STATE ================= */
+  var state = {
+    teachers: [],
+    attendance: [],
+    coaching: [],
+    unlockChecklist: {}, // teacherId -> {coaching, attendanceImproved, warningReduced, ack}
+    role: "Operations Manager"
+  };
+
+  var ROLE_VIEWS = {
+    "Operations Manager": ["dashboard","teachers","attendance","compliance","coaching","analytics","automation","reports","importData"],
+    "Team Lead": ["dashboard","teachers","attendance","coaching"],
+    "Attendance Specialist": ["dashboard","attendance","compliance"],
+    "Viewer": ["dashboard"]
+  };
+
+  var READONLY_ROLES = ["Viewer"];
+
+  /* ================= STORAGE ================= */
+  function save() {
+    try {
+      window.localStorage.setItem("AMCCI_STATE", JSON.stringify({
+        teachers: state.teachers,
+        attendance: state.attendance,
+        coaching: state.coaching,
+        unlockChecklist: state.unlockChecklist
+      }));
+    } catch (e) { /* ignore */ }
+  }
+
+  function load() {
+    try {
+      var raw = window.localStorage.getItem("AMCCI_STATE");
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        state.teachers = parsed.teachers || [];
+        state.attendance = parsed.attendance || [];
+        state.coaching = parsed.coaching || [];
+        state.unlockChecklist = parsed.unlockChecklist || {};
+      }
+    } catch (e) { /* ignore, start fresh */ }
+
+    if (state.teachers.length === 0) seedDemoData();
+  }
+
+  function uid(prefix) {
+    return prefix + "_" + Math.random().toString(36).slice(2, 9);
+  }
+
+  function seedDemoData() {
+    var t1 = { id: uid("t"), name: "Maria Santos", team: "Team Alpha", coach: "J. Reyes", status: "Active" };
+    var t2 = { id: uid("t"), name: "Liam Cruz", team: "Team Bravo", coach: "K. Tan", status: "Active" };
+    var t3 = { id: uid("t"), name: "Ana Lopez", team: "Team Alpha", coach: "J. Reyes", status: "Active" };
+    state.teachers = [t1, t2, t3];
+
+    function addRec(teacherId, daysAgo, status, reason) {
+      var d = new Date();
+      d.setDate(d.getDate() - daysAgo);
+      state.attendance.push({
+        id: uid("a"), teacherId: teacherId,
+        date: d.toISOString().slice(0, 10),
+        status: status, reason: reason || "—"
+      });
+    }
+
+    addRec(t1.id, 2, "Absent", "Sick Leave");
+    addRec(t1.id, 5, "No Notification", "No Reason Given");
+    addRec(t1.id, 9, "No Notification", "No Reason Given");
+    addRec(t1.id, 14, "Prohibited", "No Reason Given");
+    addRec(t1.id, 20, "Absent", "Personal");
+    addRec(t1.id, 25, "No Notification", "No Reason Given");
+    addRec(t1.id, 30, "Prohibited", "No Reason Given");
+
+    addRec(t2.id, 3, "Late", "Transport Issue");
+    addRec(t2.id, 18, "Absent", "Sick Leave");
+
+    addRec(t3.id, 1, "Present", "—");
+
+    save();
+  }
+
+  /* ================= DOMAIN LOGIC ================= */
+  function attendanceFor(teacherId) {
+    return state.attendance.filter(function (r) { return r.teacherId === teacherId; });
+  }
+
+  function absenceCount(teacherId) {
+    return attendanceFor(teacherId).filter(function (r) {
+      return r.status === "Absent" || r.status === "No Notification" || r.status === "Prohibited";
+    }).length;
+  }
+
+  function noNotificationCount(teacherId) {
+    return attendanceFor(teacherId).filter(function (r) { return r.status === "No Notification"; }).length;
+  }
+
+  function prohibitedDays(teacherId) {
+    return attendanceFor(teacherId).filter(function (r) { return r.status === "Prohibited"; }).length;
+  }
+
+  function inactiveDays(teacherId) {
+    var recs = attendanceFor(teacherId);
+    if (recs.length === 0) return 0;
+    var latest = recs.reduce(function (max, r) { return r.date > max ? r.date : max; }, recs[0].date);
+    var diff = Math.floor((new Date() - new Date(latest)) / (1000 * 60 * 60 * 24));
+    return diff > 0 ? diff : 0;
+  }
+
+  function warningLevel(teacherId) {
+    var c = absenceCount(teacherId);
+    if (c >= 6) return "Level 3";
+    if (c >= 4) return "Level 2";
+    if (c >= 2) return "Level 1";
+    return "Normal";
+  }
+
+  function warningBadgeClass(level) {
+    if (level === "Level 3") return "level3";
+    if (level === "Level 2") return "level2";
+    if (level === "Level 1") return "level1";
+    return "normal";
+  }
+
+  function isHighRisk(teacherId) {
+    return prohibitedDays(teacherId) >= 6;
+  }
+
+  function coachingPriority(teacherId) {
+    var nn = noNotificationCount(teacherId);
+    var lvl = warningLevel(teacherId);
+    var ph = prohibitedDays(teacherId);
+    var inact = inactiveDays(teacherId);
+    if (nn >= 3 || lvl === "Level 3" || ph >= 6 || inact >= 14) return "Priority 1";
+    if (nn >= 1 || lvl === "Level 2") return "Priority 2";
+    return "Priority 3";
+  }
+
+  function openCoachingFor(teacherId) {
+    return state.coaching.filter(function (c) { return c.teacherId === teacherId && c.status !== "Completed"; });
+  }
+
+  function unlockEligibility(teacherId) {
+    var entry = state.unlockChecklist[teacherId] || {};
+    var coachingDone = !!entry.coaching;
+    var attendanceImproved = !!entry.attendanceImproved;
+    var warningReduced = !!entry.warningReduced;
+    var ack = !!entry.ack;
+    return {
+      coachingDone: coachingDone, attendanceImproved: attendanceImproved,
+      warningReduced: warningReduced, ack: ack,
+      eligible: coachingDone && attendanceImproved && warningReduced && ack
+    };
+  }
+
+  function teacherName(id) {
+    var t = state.teachers.filter(function (x) { return x.id === id; })[0];
+    return t ? t.name : "Unknown";
+  }
+
+  function teacherById(id) {
+    return state.teachers.filter(function (x) { return x.id === id; })[0];
+  }
+
+  function esc(str) {
+    var div = document.createElement("div");
+    div.textContent = str == null ? "" : String(str);
+    return div.innerHTML;
+  }
+
+  /* ================= NAVIGATION ================= */
+  var VIEW_META = {
+    dashboard:   { title: "Executive Dashboard", desc: "Real-time overview across attendance, compliance and coaching." },
+    teachers:    { title: "Teacher Management", desc: "Phase 1 — manage the active teacher roster." },
+    attendance:  { title: "Attendance Records", desc: "Phase 1 — log, filter and review attendance entries." },
+    compliance:  { title: "Compliance & Prohibitions", desc: "Phase 2 — warning levels, escalation and prohibition tracking." },
+    coaching:    { title: "Coaching & Intervention", desc: "Phase 3 — assignments, tracking and the priority matrix." },
+    analytics:   { title: "Advanced Analytics & AI Insights", desc: "Phase 4 — drivers, trends and root-cause analysis." },
+    automation:  { title: "Workflow Automation", desc: "Phase 5 — escalation, coaching recommendations, unlock eligibility." },
+    reports:     { title: "Executive Reports", desc: "Phase 5 — management summary, risk assessment and action plans." },
+    importData:  { title: "Import / Export", desc: "Bring in attendance data or export current records." }
+  };
+
+  function setView(name) {
+    var allowed = ROLE_VIEWS[state.role] || ["dashboard"];
+    if (allowed.indexOf(name) === -1) name = "dashboard";
+
+    var views = document.querySelectorAll(".view");
+    for (var i = 0; i < views.length; i++) views[i].classList.remove("active");
+    var target = document.getElementById("view-" + name);
+    if (target) target.classList.add("active");
+
+    var navButtons = document.querySelectorAll(".nav button[data-view]");
+    for (var j = 0; j < navButtons.length; j++) {
+      navButtons[j].classList.toggle("active", navButtons[j].getAttribute("data-view") === name);
+    }
+
+    var meta = VIEW_META[name];
+    if (meta) {
+      document.getElementById("topbarTitle").textContent = meta.title;
+      document.getElementById("topbarDesc").textContent = meta.desc;
+    }
+
+    renderAll();
+  }
+
+  function applyRoleVisibility() {
+    var allowed = ROLE_VIEWS[state.role] || ["dashboard"];
+    var navButtons = document.querySelectorAll(".nav button[data-view]");
+    for (var i = 0; i < navButtons.length; i++) {
+      var btn = navButtons[i];
+      var view = btn.getAttribute("data-view");
+      btn.classList.toggle("hidden", allowed.indexOf(view) === -1);
+    }
+    document.getElementById("rolePillLabel").textContent = "Role: " + state.role;
+
+    var readOnly = READONLY_ROLES.indexOf(state.role) !== -1;
+    var actionButtons = ["addTeacherBtn","addAttendanceBtn","addCoachingBtn","generateReportBtn","importCsvBtn"];
+    for (var k = 0; k < actionButtons.length; k++) {
+      var el = document.getElementById(actionButtons[k]);
+      if (el) el.disabled = readOnly;
+    }
+  }
+
+  /* ================= LOGIN ================= */
+  function handleLogin() {
+    var u = document.getElementById("userInput").value.trim();
+    var p = document.getElementById("passInput").value.trim();
+    var err = document.getElementById("loginError");
+
+    if (u === "admin" && p === "12345") {
+      err.textContent = "";
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("appScreen").classList.remove("hidden");
+      applyRoleVisibility();
+      setView("dashboard");
+    } else {
+      err.textContent = "Invalid username or password.";
+    }
+  }
+
+  function handleLogout() {
+    document.getElementById("appScreen").classList.add("hidden");
+    document.getElementById("loginScreen").classList.remove("hidden");
+  }
+
+  /* ================= RENDER: DASHBOARD ================= */
+  function renderDashboard() {
+    var totalTeachers = state.teachers.length;
+    var totalAbsences = state.attendance.filter(function (r) {
+      return r.status === "Absent" || r.status === "No Notification" || r.status === "Prohibited";
+    }).length;
+    var affected = state.teachers.filter(function (t) { return absenceCount(t.id) > 0; }).length;
+
+    var reasonCounts = {};
+    state.attendance.forEach(function (r) {
+      if (r.reason && r.reason !== "—") reasonCounts[r.reason] = (reasonCounts[r.reason] || 0) + 1;
+    });
+    var topReason = "—", topCount = 0;
+    Object.keys(reasonCounts).forEach(function (k) {
+      if (reasonCounts[k] > topCount) { topCount = reasonCounts[k]; topReason = k; }
+    });
+
+    document.getElementById("kpiTotalTeachers").textContent = totalTeachers;
+    document.getElementById("kpiTotalAbsences").textContent = totalAbsences;
+    document.getElementById("kpiAffectedTeachers").textContent = affected;
+    document.getElementById("kpiTopDriver").textContent = topReason;
+
+    var levels = { Normal: 0, "Level 1": 0, "Level 2": 0, "Level 3": 0 };
+    state.teachers.forEach(function (t) { levels[warningLevel(t.id)]++; });
+
+    var defs = {
+      "Normal": "Fewer than 2 absences",
+      "Level 1": "2–3 absences",
+      "Level 2": "4–5 absences",
+      "Level 3": "6+ absences — Critical"
+    };
+    var html = "";
+    ["Normal","Level 1","Level 2","Level 3"].forEach(function (lvl) {
+      html += "<tr><td><span class=\"badge " + warningBadgeClass(lvl) + "\">" + lvl + "</span></td><td>" + levels[lvl] + "</td><td>" + defs[lvl] + "</td></tr>";
+    });
+    document.getElementById("warningDistBody").innerHTML = html;
+
+    var prohibitions = state.teachers.filter(function (t) { return prohibitedDays(t.id) > 0; }).length;
+    var critical = levels["Level 3"];
+    var openCoaching = state.coaching.filter(function (c) { return c.status !== "Completed"; }).length;
+    var p1 = state.teachers.filter(function (t) { return coachingPriority(t.id) === "Priority 1"; }).length;
+    var unlockEligible = state.teachers.filter(function (t) { return unlockEligibility(t.id).eligible; }).length;
+
+    document.getElementById("snapProhibitions").textContent = prohibitions;
+    document.getElementById("snapCritical").textContent = critical;
+    document.getElementById("snapCoaching").textContent = openCoaching;
+    document.getElementById("snapPriority1").textContent = p1;
+    document.getElementById("snapUnlock").textContent = unlockEligible;
+  }
+
+  /* ================= RENDER: TEACHERS ================= */
+  function renderTeachers() {
+    var body = document.getElementById("teachersBody");
+    if (state.teachers.length === 0) {
+      body.innerHTML = "<tr><td colspan='6' class='table-empty'>No teachers yet. Click \"Add Teacher\" to get started.</td></tr>";
+      return;
+    }
+    var html = "";
+    state.teachers.forEach(function (t) {
+      var lvl = warningLevel(t.id);
+      html += "<tr>" +
+        "<td>" + esc(t.name) + "</td>" +
+        "<td>" + esc(t.team) + "</td>" +
+        "<td>" + esc(t.coach) + "</td>" +
+        "<td><span class='badge muted'>" + esc(t.status) + "</span></td>" +
+        "<td><span class='badge " + warningBadgeClass(lvl) + "'>" + lvl + "</span></td>" +
+        "<td><button type='button' class='btn sm danger' data-del-teacher='" + t.id + "'>Delete</button></td>" +
+        "</tr>";
+    });
+    body.innerHTML = html;
+
+    var delButtons = body.querySelectorAll("[data-del-teacher]");
+    delButtons.forEach(function (b) {
+      b.addEventListener("click", function () {
+        var id = b.getAttribute("data-del-teacher");
+        if (!confirm("Delete this teacher and their records?")) return;
+        state.teachers = state.teachers.filter(function (t) { return t.id !== id; });
+        state.attendance = state.attendance.filter(function (r) { return r.teacherId !== id; });
+        state.coaching = state.coaching.filter(function (c) { return c.teacherId !== id; });
+        save();
+        renderAll();
+      });
+    });
+  }
+
+  /* ================= RENDER: ATTENDANCE ================= */
+  function populateFilterOptions() {
+    var teamSel = document.getElementById("filterTeam");
+    var coachSel = document.getElementById("filterCoach");
+    var teacherSel = document.getElementById("filterTeacher");
+    var reasonSel = document.getElementById("filterReason");
+
+    var teams = uniqueVals(state.teachers.map(function (t) { return t.team; }));
+    var coaches = uniqueVals(state.teachers.map(function (t) { return t.coach; }));
+    var reasons = uniqueVals(state.attendance.map(function (r) { return r.reason; }).filter(function (r) { return r && r !== "—"; }));
+
+    fillSelectPreserve(teamSel, teams);
+    fillSelectPreserve(coachSel, coaches);
+    fillSelectPreserve(reasonSel, reasons);
+
+    var current = teacherSel.value;
+    teacherSel.innerHTML = "<option value=''>All Teachers</option>" +
+      state.teachers.map(function (t) { return "<option value='" + t.id + "'>" + esc(t.name) + "</option>"; }).join("");
+    teacherSel.value = current;
+  }
+
+  function uniqueVals(arr) {
+    var seen = {}, out = [];
+    arr.forEach(function (v) { if (v && !seen[v]) { seen[v] = true; out.push(v); } });
+    return out;
+  }
+
+  function fillSelectPreserve(sel, values) {
+    var current = sel.value;
+    var firstOption = sel.options[0] ? sel.options[0].outerHTML : "";
+    sel.innerHTML = firstOption + values.map(function (v) { return "<option value='" + esc(v) + "'>" + esc(v) + "</option>"; }).join("");
+    sel.value = current;
+  }
+
+  function renderAttendance() {
+    populateFilterOptions();
+
+    var team = document.getElementById("filterTeam").value;
+    var coach = document.getElementById("filterCoach").value;
+    var teacherId = document.getElementById("filterTeacher").value;
+    var reason = document.getElementById("filterReason").value;
+    var from = document.getElementById("filterFrom").value;
+    var to = document.getElementById("filterTo").value;
+
+    var rows = state.attendance.slice().sort(function (a, b) { return b.date < a.date ? -1 : 1; });
+
+    rows = rows.filter(function (r) {
+      var t = teacherById(r.teacherId);
+      if (!t) return false;
+      if (team && t.team !== team) return false;
+      if (coach && t.coach !== coach) return false;
+      if (teacherId && r.teacherId !== teacherId) return false;
+      if (reason && r.reason !== reason) return false;
+      if (from && r.date < from) return false;
+      if (to && r.date > to) return false;
+      return true;
+    });
+
+    var body = document.getElementById("attendanceBody");
+    if (rows.length === 0) {
+      body.innerHTML = "<tr><td colspan='7' class='table-empty'>No attendance records match the current filters.</td></tr>";
+      return;
+    }
+
+    var statusBadge = { "Present": "normal", "Late": "level1", "Absent": "level2", "No Notification": "level2", "Prohibited": "level3" };
+
+    var html = "";
+    rows.forEach(function (r) {
+      var t = teacherById(r.teacherId) || { name: "Unknown", team: "—", coach: "—" };
+      html += "<tr>" +
+        "<td>" + esc(r.date) + "</td>" +
+        "<td>" + esc(t.name) + "</td>" +
+        "<td>" + esc(t.team) + "</td>" +
+        "<td>" + esc(t.coach) + "</td>" +
+        "<td><span class='badge " + (statusBadge[r.status] || "muted") + "'>" + esc(r.status) + "</span></td>" +
+        "<td>" + esc(r.reason) + "</td>" +
+        "<td><button type='button' class='btn sm danger' data-del-att='" + r.id + "'>Delete</button></td>" +
+        "</tr>";
+    });
+    body.innerHTML = html;
+
+    var delButtons = body.querySelectorAll("[data-del-att]");
+    delButtons.forEach(function (b) {
+      b.addEventListener("click", function () {
+        var id = b.getAttribute("data-del-att");
+        state.attendance = state.attendance.filter(function (r) { return r.id !== id; });
+        save();
+        renderAll();
+      });
+    });
+  }
+
+  /* ================= RENDER: COMPLIANCE ================= */
+  function renderCompliance() {
+    var levels = { Normal: 0, "Level 1": 0, "Level 2": 0, "Level 3": 0 };
+    state.teachers.forEach(function (t) { levels[warningLevel(t.id)]++; });
+    document.getElementById("cWarnNormal").textContent = levels["Normal"];
+    document.getElementById("cWarnL1").textContent = levels["Level 1"];
+    document.getElementById("cWarnL2").textContent = levels["Level 2"];
+    document.getElementById("cWarnL3").textContent = levels["Level 3"];
+
+    var body = document.getElementById("complianceBody");
+    if (state.teachers.length === 0) {
+      body.innerHTML = "<tr><td colspan='6' class='table-empty'>No teacher data yet.</td></tr>";
+      return;
+    }
+
+    var rows = state.teachers.slice().sort(function (a, b) { return absenceCount(b.id) - absenceCount(a.id); });
+    var html = "";
+    rows.forEach(function (t) {
+      var lvl = warningLevel(t.id);
+      var ph = prohibitedDays(t.id);
+      var risk = isHighRisk(t.id) ? "High Risk" : (lvl === "Level 3" ? "Critical" : (lvl === "Level 2" ? "Elevated" : "Standard"));
+      var riskClass = isHighRisk(t.id) || lvl === "Level 3" ? "level3" : (lvl === "Level 2" ? "level2" : "normal");
+      html += "<tr>" +
+        "<td>" + esc(t.name) + "</td>" +
+        "<td>" + esc(t.team) + "</td>" +
+        "<td>" + absenceCount(t.id) + "</td>" +
+        "<td>" + ph + "</td>" +
+        "<td><span class='badge " + warningBadgeClass(lvl) + "'>" + lvl + "</span></td>" +
+        "<td><span class='badge " + riskClass + "'>" + risk + "</span></td>" +
+        "</tr>";
+    });
+    body.innerHTML = html;
+  }
+
+  /* ================= RENDER: COACHING ================= */
+  function renderCoaching() {
+    var body = document.getElementById("coachingBody");
+    if (state.coaching.length === 0) {
+      body.innerHTML = "<tr><td colspan='8' class='table-empty'>No coaching assignments yet.</td></tr>";
+    } else {
+      var html = "";
+      state.coaching.slice().sort(function (a, b) { return (b.assigned || "").localeCompare(a.assigned || ""); }).forEach(function (c) {
+        html += "<tr>" +
+          "<td>" + esc(teacherName(c.teacherId)) + "</td>" +
+          "<td><span class='badge " + (c.priority === "Priority 1" ? "level3" : c.priority === "Priority 2" ? "level2" : "normal") + "'>" + esc(c.priority) + "</span></td>" +
+          "<td>" + esc(c.assigned || "—") + "</td>" +
+          "<td>" + esc(c.due || "—") + "</td>" +
+          "<td>" + esc(c.completed || "—") + "</td>" +
+          "<td><span class='badge muted'>" + esc(c.status) + "</span></td>" +
+          "<td>" + esc(c.notes || "—") + "</td>" +
+          "<td>" +
+            (c.status !== "Completed" ? "<button type='button' class='btn sm' data-complete-coaching='" + c.id + "' style='margin-right:6px;'>Complete</button>" : "") +
+            "<button type='button' class='btn sm danger' data-del-coaching='" + c.id + "'>Delete</button>" +
+          "</td>" +
+          "</tr>";
+      });
+      body.innerHTML = html;
+
+      body.querySelectorAll("[data-complete-coaching]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var id = b.getAttribute("data-complete-coaching");
+          var c = state.coaching.filter(function (x) { return x.id === id; })[0];
+          if (c) {
+            c.status = "Completed";
+            c.completed = new Date().toISOString().slice(0, 10);
+            var entry = state.unlockChecklist[c.teacherId] || {};
+            entry.coaching = true;
+            state.unlockChecklist[c.teacherId] = entry;
+          }
+          save();
+          renderAll();
+        });
+      });
+      body.querySelectorAll("[data-del-coaching]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var id = b.getAttribute("data-del-coaching");
+          state.coaching = state.coaching.filter(function (c) { return c.id !== id; });
+          save();
+          renderAll();
+        });
+      });
+    }
+
+    var matrixBody = document.getElementById("priorityMatrixBody");
+    if (state.teachers.length === 0) {
+      matrixBody.innerHTML = "<tr><td colspan='6' class='table-empty'>No teacher data yet.</td></tr>";
+      return;
+    }
+    var mHtml = "";
+    state.teachers.forEach(function (t) {
+      var p = coachingPriority(t.id);
+      mHtml += "<tr>" +
+        "<td>" + esc(t.name) + "</td>" +
+        "<td>" + noNotificationCount(t.id) + "</td>" +
+        "<td><span class='badge " + warningBadgeClass(warningLevel(t.id)) + "'>" + warningLevel(t.id) + "</span></td>" +
+        "<td>" + prohibitedDays(t.id) + "</td>" +
+        "<td>" + inactiveDays(t.id) + "</td>" +
+        "<td><span class='badge " + (p === "Priority 1" ? "level3" : p === "Priority 2" ? "level2" : "normal") + "'>" + p + "</span></td>" +
+        "</tr>";
+    });
+    matrixBody.innerHTML = mHtml;
+  }
+
+  /* ================= RENDER: ANALYTICS / AI INSIGHTS ================= */
+  function renderAnalytics() {
+    var totalTeachers = state.teachers.length || 1;
+    var totalAbsences = state.attendance.filter(function (r) {
+      return r.status === "Absent" || r.status === "No Notification" || r.status === "Prohibited";
+    }).length;
+    document.getElementById("aAvgAbsences").textContent = (totalAbsences / totalTeachers).toFixed(1);
+
+    var repeatOffenders = state.teachers.filter(function (t) { return absenceCount(t.id) >= 4; }).length;
+    document.getElementById("aRepeatOffenders").textContent = repeatOffenders;
+
+    var teams = uniqueVals(state.teachers.map(function (t) { return t.team; }));
+    document.getElementById("aTeamsTracked").textContent = teams.length;
+
+    var insights = [];
+
+    var ranked = state.teachers.slice().sort(function (a, b) { return absenceCount(b.id) - absenceCount(a.id); });
+    if (ranked.length > 0 && absenceCount(ranked[0].id) > 0) {
+      var top = ranked[0];
+      insights.push({
+        tag: "Top Attendance Risk",
+        title: top.name + " has the highest absence count on the roster",
+        finding: top.name + " (" + top.team + ") recorded " + absenceCount(top.id) + " absence-type entries, currently at " + warningLevel(top.id) + ".",
+        impact: "Elevated risk of escalation to prohibition status and disruption to " + top.team + "'s coverage.",
+        recommendation: warningLevel(top.id) === "Level 3" ? "Assign Priority 1 coaching immediately and review for prohibition eligibility." : "Schedule a coaching check-in before the next warning level threshold is reached."
+      });
+    }
+
+    var repeatList = state.teachers.filter(function (t) { return absenceCount(t.id) >= 4; });
+    if (repeatList.length > 0) {
+      insights.push({
+        tag: "Repeat Offenders",
+        title: repeatList.length + " teacher(s) show repeat absence patterns",
+        finding: repeatList.map(function (t) { return t.name; }).join(", ") + " each have 4 or more absence-type records.",
+        impact: "Pattern suggests systemic rather than isolated issues, increasing compliance exposure.",
+        recommendation: "Open root-cause review for each teacher and confirm coaching assignments are active."
+      });
+    }
+
+    var nnTeachers = state.teachers.filter(function (t) { return noNotificationCount(t.id) >= 3; });
+    if (nnTeachers.length > 0) {
+      insights.push({
+        tag: "Emerging Issue",
+        title: nnTeachers.length + " teacher(s) crossed the no-notification threshold",
+        finding: nnTeachers.map(function (t) { return t.name + " (" + noNotificationCount(t.id) + ")"; }).join(", ") + " have 3+ unnotified absences.",
+        impact: "No-notification absences carry the highest operational disruption risk.",
+        recommendation: "Trigger automated escalation and require acknowledgement before unlock eligibility is considered."
+      });
+    } else {
+      insights.push({
+        tag: "Improvement Trend",
+        title: "No teachers currently exceed the no-notification escalation threshold",
+        finding: "All recorded no-notification counts remain below the 3-incident trigger.",
+        impact: "Indicates current notification compliance is holding across the roster.",
+        recommendation: "Maintain current monitoring cadence; no immediate escalation action required."
+      });
+    }
+
+    var highRisk = state.teachers.filter(function (t) { return isHighRisk(t.id); });
+    if (highRisk.length > 0) {
+      insights.push({
+        tag: "Root Cause — Prohibition",
+        title: highRisk.length + " teacher(s) at High Risk on prohibited days",
+        finding: highRisk.map(function (t) { return t.name + " (" + prohibitedDays(t.id) + " prohibited days)"; }).join(", ") + ".",
+        impact: "These cases meet the 6+ prohibited day threshold and require formal review.",
+        recommendation: "Route to Operations Manager for prohibition status confirmation and unlock-criteria tracking."
+      });
+    }
+
+    var insightsHtml = insights.map(function (i) {
+      return "<div class='insight-card'>" +
+        "<div class='tag'>" + esc(i.tag) + "</div>" +
+        "<h4>" + esc(i.title) + "</h4>" +
+        "<div class='row'><b>Finding:</b><span>" + esc(i.finding) + "</span></div>" +
+        "<div class='row'><b>Impact:</b><span>" + esc(i.impact) + "</span></div>" +
+        "<div class='row'><b>Recommendation:</b><span>" + esc(i.recommendation) + "</span></div>" +
+        "</div>";
+    }).join("");
+
+    document.getElementById("insightsList").innerHTML = insightsHtml || "<div class='table-empty'>Not enough data yet to generate insights. Add attendance records to begin.</div>";
+  }
+
+  /* ================= RENDER: AUTOMATION ================= */
+  function renderAutomation() {
+    var escBody = document.getElementById("escalationBody");
+    var escTeachers = state.teachers.filter(function (t) { return noNotificationCount(t.id) >= 1; })
+      .sort(function (a, b) { return noNotificationCount(b.id) - noNotificationCount(a.id); });
+
+    if (escTeachers.length === 0) {
+      escBody.innerHTML = "<tr><td colspan='3' class='table-empty'>No no-notification cases to escalate.</td></tr>";
+    } else {
+      escBody.innerHTML = escTeachers.map(function (t) {
+        var n = noNotificationCount(t.id);
+        var action = n >= 3 ? "Escalate to Operations Manager — formal warning" : "Notify Team Lead — monitor";
+        return "<tr><td>" + esc(t.name) + "</td><td>" + n + "</td><td>" + action + "</td></tr>";
+      }).join("");
+    }
+
+    var recBody = document.getElementById("coachingRecBody");
+    var recTeachers = state.teachers.filter(function (t) {
+      return coachingPriority(t.id) !== "Priority 3" && openCoachingFor(t.id).length === 0;
+    });
+
+    if (recTeachers.length === 0) {
+      recBody.innerHTML = "<tr><td colspan='4' class='table-empty'>No outstanding coaching recommendations — all flagged teachers already have an open assignment.</td></tr>";
+    } else {
+      recBody.innerHTML = recTeachers.map(function (t) {
+        var p = coachingPriority(t.id);
+        var reasonParts = [];
+        if (noNotificationCount(t.id) >= 3) reasonParts.push("3+ no-notification");
+        if (warningLevel(t.id) === "Level 3") reasonParts.push("Level 3 warning");
+        if (prohibitedDays(t.id) >= 6) reasonParts.push("6+ prohibited days");
+        if (inactiveDays(t.id) >= 14) reasonParts.push("14+ inactive days");
+        if (warningLevel(t.id) === "Level 2") reasonParts.push("Level 2 warning");
+        var reason = reasonParts.length ? reasonParts.join(", ") : "Elevated absence pattern";
+        return "<tr><td>" + esc(t.name) + "</td>" +
+          "<td><span class='badge " + (p === "Priority 1" ? "level3" : "level2") + "'>" + p + "</span></td>" +
+          "<td>" + esc(reason) + "</td>" +
+          "<td><button type='button' class='btn sm' data-quick-assign='" + t.id + "'>Assign Coaching</button></td></tr>";
+      }).join("");
+
+      recBody.querySelectorAll("[data-quick-assign]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var id = b.getAttribute("data-quick-assign");
+          openCoachingModal(id);
+        });
+      });
+    }
+
+    var unlockBody = document.getElementById("unlockBody");
+    if (state.teachers.length === 0) {
+      unlockBody.innerHTML = "<tr><td colspan='6' class='table-empty'>No teacher data yet.</td></tr>";
+      return;
+    }
+    unlockBody.innerHTML = state.teachers.map(function (t) {
+      var e = unlockEligibility(t.id);
+      function chk(v) { return v ? "✓" : "—"; }
+      return "<tr>" +
+        "<td>" + esc(t.name) + "</td>" +
+        "<td>" + chk(e.coachingDone) + "</td>" +
+        "<td><input type='checkbox' data-unlock='" + t.id + "' data-field='attendanceImproved' " + (e.attendanceImproved ? "checked" : "") + "></td>" +
+        "<td><input type='checkbox' data-unlock='" + t.id + "' data-field='warningReduced' " + (e.warningReduced ? "checked" : "") + "></td>" +
+        "<td><input type='checkbox' data-unlock='" + t.id + "' data-field='ack' " + (e.ack ? "checked" : "") + "></td>" +
+        "<td><span class='badge " + (e.eligible ? "normal" : "muted") + "'>" + (e.eligible ? "Eligible" : "Not Yet") + "</span></td>" +
+        "</tr>";
+    }).join("");
+
+    unlockBody.querySelectorAll("[data-unlock]").forEach(function (cb) {
+      cb.addEventListener("change", function () {
+        var id = cb.getAttribute("data-unlock");
+        var field = cb.getAttribute("data-field");
+        var entry = state.unlockChecklist[id] || {};
+        entry[field] = cb.checked;
+        state.unlockChecklist[id] = entry;
+        save();
+        renderAutomation();
+        renderDashboard();
+      });
+    });
+  }
+
+  /* ================= REPORTS ================= */
+  function generateReport() {
+    var totalTeachers = state.teachers.length;
+    var totalAbsences = state.attendance.filter(function (r) {
+      return r.status === "Absent" || r.status === "No Notification" || r.status === "Prohibited";
+    }).length;
+    var levels = { Normal: 0, "Level 1": 0, "Level 2": 0, "Level 3": 0 };
+    state.teachers.forEach(function (t) { levels[warningLevel(t.id)]++; });
+    var prohibitions = state.teachers.filter(function (t) { return prohibitedDays(t.id) > 0; }).length;
+    var highRisk = state.teachers.filter(function (t) { return isHighRisk(t.id); });
+    var openCoaching = state.coaching.filter(function (c) { return c.status !== "Completed"; }).length;
+    var unlockEligible = state.teachers.filter(function (t) { return unlockEligibility(t.id).eligible; });
+
+    var lines = [];
+    lines.push("MANAGEMENT SUMMARY");
+    lines.push("Generated: " + new Date().toLocaleString());
+    lines.push("");
+    lines.push("Roster: " + totalTeachers + " teachers across " + uniqueVals(state.teachers.map(function (t) { return t.team; })).length + " teams.");
+    lines.push("Total absence-type records: " + totalAbsences + ".");
+    lines.push("Warning distribution — Normal: " + levels["Normal"] + ", Level 1: " + levels["Level 1"] + ", Level 2: " + levels["Level 2"] + ", Level 3 (Critical): " + levels["Level 3"] + ".");
+    lines.push("Teachers with prohibited days on record: " + prohibitions + ".");
+    lines.push("Open coaching cases: " + openCoaching + ".");
+    lines.push("");
+    lines.push("RISK ASSESSMENT");
+    if (highRisk.length === 0) {
+      lines.push("No teachers currently meet the High Risk threshold (6+ prohibited days).");
+    } else {
+      lines.push("High Risk (6+ prohibited days): " + highRisk.map(function (t) { return t.name; }).join(", ") + ".");
+    }
+    var p1 = state.teachers.filter(function (t) { return coachingPriority(t.id) === "Priority 1"; });
+    lines.push("Priority 1 coaching candidates: " + (p1.length ? p1.map(function (t) { return t.name; }).join(", ") : "None") + ".");
+    lines.push("");
+    lines.push("ACTION PLAN");
+    var actionNum = 1;
+    if (p1.length) lines.push(actionNum++ + ". Assign or confirm coaching for Priority 1 cases within 5 business days.");
+    if (highRisk.length) lines.push(actionNum++ + ". Route High Risk teachers for formal prohibition review.");
+    if (openCoaching > 0) lines.push(actionNum++ + ". Follow up on " + openCoaching + " open coaching case(s) approaching their due date.");
+    if (unlockEligible.length) lines.push(actionNum++ + ". Process unlock for " + unlockEligible.length + " teacher(s) who now meet all unlock criteria: " + unlockEligible.map(function (t) { return t.name; }).join(", ") + ".");
+    if (actionNum === 1) lines.push("1. No urgent actions — continue standard monitoring cadence.");
+
+    document.getElementById("reportOutput").textContent = lines.join("\n");
+  }
+
+  /* ================= IMPORT / EXPORT ================= */
+  function findOrCreateTeacher(name, team, coach) {
+    var existing = state.teachers.filter(function (t) { return t.name.toLowerCase() === name.toLowerCase(); })[0];
+    if (existing) return existing;
+    var t = { id: uid("t"), name: name, team: team || "Unassigned", coach: coach || "Unassigned", status: "Active" };
+    state.teachers.push(t);
+    return t;
+  }
+
+  function parseCsv(text) {
+    var lines = text.split(/\r?\n/).filter(function (l) { return l.trim() !== ""; });
+    if (lines.length === 0) return [];
+    var headers = lines[0].split(",").map(function (h) { return h.trim().toLowerCase(); });
+    var rows = [];
+    for (var i = 1; i < lines.length; i++) {
+      var cols = lines[i].split(",");
+      var row = {};
+      headers.forEach(function (h, idx) { row[h] = (cols[idx] || "").trim(); });
+      rows.push(row);
+    }
+    return rows;
+  }
+
+  function importCsv() {
+    var fileInput = document.getElementById("csvFileInput");
+    var summary = document.getElementById("importSummary");
+    if (!fileInput.files || fileInput.files.length === 0) {
+      summary.textContent = "Choose a CSV file first.";
+      return;
+    }
+    var file = fileInput.files[0];
+    var reader = new FileReader();
+    reader.onload = function (e) {
+      var rows = parseCsv(String(e.target.result));
+      var added = 0, skippedMissing = 0, skippedDuplicate = 0;
+
+      rows.forEach(function (row) {
+        var name = row["teacher"] || row["name"];
+        var date = row["date"];
+        if (!name || !date) { skippedMissing++; return; }
+
+        var team = row["team"] || "Unassigned";
+        var coach = row["coach"] || "Unassigned";
+        var status = row["status"] || "Absent";
+        var reason = row["reason"] || "—";
+
+        var teacher = findOrCreateTeacher(name, team, coach);
+
+        var dup = state.attendance.some(function (r) {
+          return r.teacherId === teacher.id && r.date === date && r.status === status;
+        });
+        if (dup) { skippedDuplicate++; return; }
+
+        state.attendance.push({ id: uid("a"), teacherId: teacher.id, date: date, status: status, reason: reason });
+        added++;
+      });
+
+      save();
+      renderAll();
+      summary.textContent = "Imported " + added + " record(s). Skipped " + skippedMissing + " for missing data, " + skippedDuplicate + " duplicate(s).";
+    };
+    reader.readAsText(file);
+  }
+
+  function downloadCsv(filename, rows, headers) {
+    var csv = headers.join(",") + "\n" + rows.map(function (r) {
+      return headers.map(function (h) { return String(r[h] == null ? "" : r[h]).replace(/,/g, ";"); }).join(",");
+    }).join("\n");
+    var blob = new Blob([csv], { type: "text/csv" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function exportTeachers() {
+    var rows = state.teachers.map(function (t) {
+      return { Name: t.name, Team: t.team, Coach: t.coach, Status: t.status, WarningLevel: warningLevel(t.id) };
+    });
+    downloadCsv("amcci_teachers.csv", rows, ["Name","Team","Coach","Status","WarningLevel"]);
+  }
+
+  function exportAttendance() {
+    var rows = state.attendance.map(function (r) {
+      var t = teacherById(r.teacherId) || {};
+      return { Teacher: t.name || "Unknown", Team: t.team || "", Coach: t.coach || "", Date: r.date, Status: r.status, Reason: r.reason };
+    });
+    downloadCsv("amcci_attendance.csv", rows, ["Teacher","Team","Coach","Date","Status","Reason"]);
+  }
+
+  /* ================= MODALS ================= */
+  function openTeacherModal() { document.getElementById("teacherModal").classList.add("active"); }
+  function closeTeacherModal() {
+    document.getElementById("teacherModal").classList.remove("active");
+    document.getElementById("tName").value = "";
+    document.getElementById("tTeam").value = "";
+    document.getElementById("tCoach").value = "";
+  }
+  function saveTeacher() {
+    var name = document.getElementById("tName").value.trim();
+    var team = document.getElementById("tTeam").value.trim();
+    var coach = document.getElementById("tCoach").value.trim();
+    if (!name) { alert("Teacher name is required."); return; }
+    state.teachers.push({ id: uid("t"), name: name, team: team || "Unassigned", coach: coach || "Unassigned", status: "Active" });
+    save();
+    closeTeacherModal();
+    renderAll();
+  }
+
+  function populateTeacherSelect(selectEl) {
+    selectEl.innerHTML = state.teachers.map(function (t) { return "<option value='" + t.id + "'>" + esc(t.name) + "</option>"; }).join("");
+  }
+
+  function openAttendanceModal() {
+    if (state.teachers.length === 0) { alert("Add a teacher first."); return; }
+    populateTeacherSelect(document.getElementById("aTeacher"));
+    document.getElementById("aDate").value = new Date().toISOString().slice(0, 10);
+    document.getElementById("attendanceModal").classList.add("active");
+  }
+  function closeAttendanceModal() { document.getElementById("attendanceModal").classList.remove("active"); }
+  function saveAttendance() {
+    var teacherId = document.getElementById("aTeacher").value;
+    var date = document.getElementById("aDate").value;
+    var status = document.getElementById("aStatus").value;
+    var reason = document.getElementById("aReason").value;
+    if (!teacherId || !date) { alert("Teacher and date are required."); return; }
+    state.attendance.push({ id: uid("a"), teacherId: teacherId, date: date, status: status, reason: reason });
+    save();
+    closeAttendanceModal();
+    renderAll();
+  }
+
+  function openCoachingModal(prefillTeacherId) {
+    if (state.teachers.length === 0) { alert("Add a teacher first."); return; }
+    populateTeacherSelect(document.getElementById("cTeacher"));
+    if (prefillTeacherId) document.getElementById("cTeacher").value = prefillTeacherId;
+    document.getElementById("cAssigned").value = new Date().toISOString().slice(0, 10);
+    document.getElementById("coachingModal").classList.add("active");
+  }
+  function closeCoachingModal() {
+    document.getElementById("coachingModal").classList.remove("active");
+    document.getElementById("cNotes").value = "";
+    document.getElementById("cDue").value = "";
+  }
+  function saveCoaching() {
+    var teacherId = document.getElementById("cTeacher").value;
+    var assigned = document.getElementById("cAssigned").value;
+    var due = document.getElementById("cDue").value;
+    var notes = document.getElementById("cNotes").value.trim();
+    if (!teacherId || !assigned) { alert("Teacher and assigned date are required."); return; }
+    state.coaching.push({
+      id: uid("c"), teacherId: teacherId, assigned: assigned, due: due, completed: "",
+      status: "In Progress", notes: notes, priority: coachingPriority(teacherId)
+    });
+    save();
+    closeCoachingModal();
+    renderAll();
+  }
+
+  /* ================= RENDER ALL ================= */
+  function renderAll() {
+    renderDashboard();
+    renderTeachers();
+    renderAttendance();
+    renderCompliance();
+    renderCoaching();
+    renderAnalytics();
+    renderAutomation();
+  }
+
+  /* ================= CLOCK ================= */
+  function tickClock() {
+    var el = document.getElementById("clock");
+    if (el) el.textContent = new Date().toLocaleString();
+  }
+
+  /* ================= INIT ================= */
+  function init() {
+    load();
+
+    document.getElementById("loginBtn").addEventListener("click", handleLogin);
+    document.getElementById("userInput").addEventListener("keydown", function (e) { if (e.key === "Enter") handleLogin(); });
+    document.getElementById("passInput").addEventListener("keydown", function (e) { if (e.key === "Enter") handleLogin(); });
+    document.getElementById("logoutBtn").addEventListener("click", handleLogout);
+
+    document.getElementById("roleSelect").addEventListener("change", function (e) {
+      state.role = e.target.value;
+      applyRoleVisibility();
+      setView("dashboard");
+    });
+
+    var navButtons = document.querySelectorAll(".nav button[data-view]");
+    navButtons.forEach(function (b) {
+      b.addEventListener("click", function () {
+        setView(b.getAttribute("data-view"));
+              });
+    });
+
+    document.getElementById("addTeacherBtn").addEventListener("click", openTeacherModal);
+    document.getElementById("saveTeacherBtn").addEventListener("click", saveTeacher);
+    document.getElementById("cancelTeacherBtn").addEventListener("click", closeTeacherModal);
+
+    document.getElementById("addAttendanceBtn").addEventListener("click", openAttendanceModal);
+    document.getElementById("saveAttendanceBtn").addEventListener("click", saveAttendance);
+    document.getElementById("cancelAttendanceBtn").addEventListener("click", closeAttendanceModal);
+
+    document.getElementById("addCoachingBtn").addEventListener("click", function () { openCoachingModal(null); });
+    document.getElementById("saveCoachingBtn").addEventListener("click", saveCoaching);
+    document.getElementById("cancelCoachingBtn").addEventListener("click", closeCoachingModal);
+
+    ["filterTeam","filterCoach","filterTeacher","filterReason","filterFrom","filterTo"].forEach(function (id) {
+      document.getElementById(id).addEventListener("change", renderAttendance);
+    });
+    document.getElementById("clearFiltersBtn").addEventListener("click", function () {
+      ["filterTeam","filterCoach","filterTeacher","filterReason","filterFrom","filterTo"].forEach(function (id) {
+        document.getElementById(id).value = "";
+      });
+      renderAttendance();
+    });
+
+    document.getElementById("generateReportBtn").addEventListener("click", generateReport);
+
+    document.getElementById("importCsvBtn").addEventListener("click", importCsv);
+    document.getElementById("exportTeachersBtn").addEventListener("click", exportTeachers);
+    document.getElementById("exportAttendanceBtn").addEventListener("click", exportAttendance);
+
+    // ---- Mobile drawer ----
+    var sidebar = document.querySelector(".sidebar");
+    var overlay = document.getElementById("drawerOverlay");
+
+    function openDrawer() {
+      sidebar.classList.add("open");
+      overlay.classList.add("active");
+      document.body.style.overflow = "hidden";
+    }
+    function closeDrawer() {
+      sidebar.classList.remove("open");
+      overlay.classList.remove("active");
+      document.body.style.overflow = "";
+    }
+
+    document.getElementById("hamburgerBtn").addEventListener("click", openDrawer);
+    overlay.addEventListener("click", closeDrawer);
+
+    // Close drawer when a sidebar nav item is clicked on mobile
+    var allNavBtns = document.querySelectorAll(".sidebar .nav button[data-view], #logoutBtn");
+    allNavBtns.forEach(function (b) {
+      b.addEventListener("click", closeDrawer);
+    });
+
+    tickClock();
+    setInterval(tickClock, 1000);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+
+})();
+</script>
+
+</body>
+</html>
